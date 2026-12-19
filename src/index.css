@@ -20,7 +20,7 @@
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn rounded-full bg-brand-600 text-white shadow-[0_8px_20px_-8px_rgba(31,138,149,.7)] hover:bg-brand-700 active:scale-[0.97];
+    @apply btn rounded-full bg-brand-600 text-white shadow-[0_8px_20px_-8px_rgba(213,100,60,.7)] hover:bg-brand-700 active:scale-[0.97];
   }
   .btn-secondary {
     @apply btn rounded-full border border-slate-200 bg-white text-ink hover:border-brand-300 hover:text-brand-700 active:scale-[0.97];

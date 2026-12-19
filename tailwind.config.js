@@ -6,22 +6,22 @@ module.exports = {
       colors: {
         // Soft aqua brand scale, with a periwinkle accent.
         brand: {
-          50: "#EFFAFB", 100: "#D7F2F4", 200: "#AFE4E8", 300: "#7FD1D7", 400: "#4DBAC3",
-          500: "#2AA3AE", 600: "#1F8A95", 700: "#1A6F78", 800: "#195A62", 900: "#174A51",
+          50: "#FFF6F1", 100: "#FFE9DD", 200: "#FFD3BC", 300: "#FDB591", 400: "#F8946A",
+          500: "#EE7A4F", 600: "#D5643C", 700: "#B04F31", 800: "#8C412B", 900: "#6F3626",
         },
         accent: {
-          50: "#F2F5FE", 100: "#E2E9FC", 200: "#C8D5F9", 300: "#A1B8F3", 400: "#7A97EA",
-          500: "#5D7BDE", 600: "#4B62CF", 700: "#3F50B3", 800: "#364491", 900: "#303C73",
+          50: "#FFF4F7", 100: "#FFE4EC", 200: "#FDC9D8", 300: "#F9A6BE", 400: "#F283A3",
+          500: "#E5698C", 600: "#CC5276", 700: "#A9435F", 800: "#364491", 900: "#303C73",
         },
-        ink: { DEFAULT: "#0F1E24", soft: "#41545C", mute: "#71838A" },
+        ink: { DEFAULT: "#161A22", soft: "#41545C", mute: "#71838A" },
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
         display: ['"Plus Jakarta Sans"', "Inter", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(15,30,36,.04), 0 8px 24px -12px rgba(15,30,36,.12)",
-        lift: "0 2px 4px rgba(15,30,36,.04), 0 22px 40px -18px rgba(31,138,149,.35)",
+        soft: "0 1px 2px rgba(22,26,34,.04), 0 8px 24px -12px rgba(22,26,34,.12)",
+        lift: "0 2px 4px rgba(22,26,34,.04), 0 22px 40px -18px rgba(213,100,60,.35)",
       },
       keyframes: {
         "fade-in": { "0%": { opacity: 0 }, "100%": { opacity: 1 } },

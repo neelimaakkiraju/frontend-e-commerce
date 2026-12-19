@@ -85,7 +85,7 @@ export default function Home() {
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-72 w-72 animate-drift rounded-full bg-accent-200/50 blur-3xl [animation-delay:-6s]" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 opacity-60 [background-image:radial-gradient(rgba(15,30,36,.08)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_70%_40%,#000,transparent_70%)]"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-60 [background-image:radial-gradient(rgba(22,26,34,.08)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_70%_40%,#000,transparent_70%)]"
         />
 
         <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
@@ -204,7 +204,7 @@ export default function Home() {
                   aria-pressed={active}
                   onClick={() => update("cat", c, "all")}
                   className={`whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-                    active ? "bg-brand-600 text-white shadow-[0_6px_14px_-6px_rgba(31,138,149,.8)]" : "bg-slate-50 text-ink-soft hover:bg-brand-50 hover:text-brand-700"
+                    active ? "bg-brand-600 text-white shadow-[0_6px_14px_-6px_rgba(213,100,60,.8)]" : "bg-slate-50 text-ink-soft hover:bg-brand-50 hover:text-brand-700"
                   }`}
                 >
                   {c === "all" ? "All" : capitalize(c)}

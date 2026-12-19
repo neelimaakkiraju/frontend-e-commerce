@@ -56,13 +56,13 @@ export default function Header() {
   return (
     <header
       className={`sticky top-0 z-30 transition-all duration-300 ${
-        scrolled ? "border-b border-slate-200/70 bg-white/80 shadow-[0_6px_24px_-18px_rgba(15,30,36,.35)] backdrop-blur-xl" : "bg-transparent"
+        scrolled ? "border-b border-slate-200/70 bg-white/80 shadow-[0_6px_24px_-18px_rgba(22,26,34,.35)] backdrop-blur-xl" : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link to="/" className="group flex items-center gap-2.5 rounded-xl">
           <span
-            className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-700 font-display text-sm font-extrabold text-white shadow-[0_6px_16px_-6px_rgba(31,138,149,.8)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105"
+            className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-700 font-display text-sm font-extrabold text-white shadow-[0_6px_16px_-6px_rgba(213,100,60,.8)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105"
             aria-hidden="true"
           >
             S
@@ -89,7 +89,7 @@ export default function Header() {
           <NavLink
             to="/cart"
             aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
-            className="group relative inline-flex h-10 items-center gap-2 rounded-full bg-ink pl-3.5 pr-4 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(15,30,36,.8)] transition hover:bg-brand-700"
+            className="group relative inline-flex h-10 items-center gap-2 rounded-full bg-ink pl-3.5 pr-4 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(22,26,34,.8)] transition hover:bg-brand-700"
           >
             <BagIcon className="transition-transform group-hover:-rotate-6" />
             <span className="hidden sm:inline">Cart</span>

@@ -24,15 +24,15 @@ export function ToastProvider({ children }) {
         {toast && (
           <div
             key={toast.id}
-            className="pointer-events-auto flex animate-fade-in-up items-center gap-4 rounded-xl bg-gray-900 px-4 py-3 text-sm text-white shadow-xl"
+            className="pointer-events-auto flex animate-fade-in-up items-center gap-4 rounded-2xl bg-ink/95 px-4 py-3 text-sm text-white shadow-2xl backdrop-blur"
           >
             <span>{toast.message}</span>
             {toast.action && (
-              <Link to={toast.action.to} onClick={() => setToast(null)} className="font-semibold text-pink-300 underline-offset-2 hover:underline">
+              <Link to={toast.action.to} onClick={() => setToast(null)} className="font-semibold text-brand-200 underline-offset-2 hover:underline">
                 {toast.action.label}
               </Link>
             )}
-            <button type="button" onClick={() => setToast(null)} aria-label="Dismiss notification" className="text-gray-400 hover:text-white">
+            <button type="button" onClick={() => setToast(null)} aria-label="Dismiss notification" className="text-ink-mute hover:text-white">
               ✕
             </button>
           </div>

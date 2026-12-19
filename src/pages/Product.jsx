@@ -56,31 +56,31 @@ export default function Product() {
 
   return (
     <div className="animate-fade-in-up space-y-8">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-gray-500">
-        <Link to="/" className="font-medium hover:text-pink-700">Home</Link>
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-ink-mute">
+        <Link to="/" className="font-medium hover:text-brand-700">Home</Link>
         <span aria-hidden="true">›</span>
-        <Link to={`/?cat=${encodeURIComponent(p.category)}`} className="hover:text-pink-700">{capitalize(p.category)}</Link>
+        <Link to={`/?cat=${encodeURIComponent(p.category)}`} className="hover:text-brand-700">{capitalize(p.category)}</Link>
       </nav>
 
-      <div className="card mx-auto grid max-w-5xl grid-cols-1 gap-10 p-6 shadow-lg md:grid-cols-2 md:p-8">
+      <div className="card grid grid-cols-1 gap-10 p-4 md:grid-cols-2 md:p-6">
         <div className="flex items-center justify-center">
-          <img src={p.image} alt={p.title} width="420" height="420" className="max-h-[420px] w-full rounded-xl bg-gray-50 object-contain p-6 shadow-inner" />
+          <img src={p.image} alt={p.title} width="420" height="420" className="max-h-[440px] w-full rounded-3xl bg-gradient-to-br from-slate-50 to-brand-50 object-contain p-10 mix-blend-multiply" />
         </div>
         <div className="flex flex-col justify-center space-y-4">
           <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
-            <span className="rounded-full bg-pink-100 px-3 py-1 text-pink-700">{capitalize(p.category)}</span>
+            <span className="rounded-full bg-brand-50 px-3 py-1 text-xs uppercase tracking-wider text-brand-700">{capitalize(p.category)}</span>
             {p.rating?.rate && (
               <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800">
                 ★ {p.rating.rate} <span className="font-normal">({p.rating.count} reviews)</span>
               </span>
             )}
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 md:text-3xl">{p.title}</h1>
-          <p className="leading-relaxed text-gray-600">{p.description}</p>
-          <p className="text-3xl font-bold text-pink-700">{formatPrice(p.price)}</p>
+          <h1 className="text-2xl font-bold text-ink md:text-3xl">{p.title}</h1>
+          <p className="leading-relaxed text-ink-soft">{p.description}</p>
+          <p className="font-display text-3xl font-extrabold text-ink">{formatPrice(p.price)}</p>
 
           <div className="flex items-center gap-3">
-            <span className="font-medium text-gray-700">Qty</span>
+            <span className="font-medium text-ink-soft">Qty</span>
             <QuantityStepper value={qty} onChange={(n) => setQty(clampQty(n))} label="Quantity" />
           </div>
 
@@ -102,9 +102,9 @@ export default function Product() {
 
       {related.length > 0 && (
         <section aria-labelledby="related">
-          <h2 id="related" className="mb-4 text-xl font-bold text-gray-900">You might also like</h2>
+          <h2 id="related" className="mb-4 text-xl font-bold text-ink">You might also like</h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((r) => <ProductCard key={r.id} p={r} />)}
+            {related.map((r, i) => <ProductCard key={r.id} p={r} index={i} />)}
           </div>
         </section>
       )}

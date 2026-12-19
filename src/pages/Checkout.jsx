@@ -56,8 +56,8 @@ export default function Checkout() {
   if (!items.length) {
     return (
       <div className="card mx-auto max-w-lg animate-fade-in p-12 text-center">
-        <h1 className="text-xl font-bold text-gray-900">Nothing to check out</h1>
-        <p className="mt-2 text-gray-500">Your cart is empty.</p>
+        <h1 className="text-xl font-bold text-ink">Nothing to check out</h1>
+        <p className="mt-2 text-ink-mute">Your cart is empty.</p>
         <Link to="/" className="btn-primary mt-6">Browse products</Link>
       </div>
     );
@@ -66,13 +66,13 @@ export default function Checkout() {
   return (
     <div className="animate-fade-in-up space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-800">Checkout</h1>
-        <Link to="/cart" className="text-sm font-semibold text-pink-700 hover:underline">← Back to cart</Link>
+        <h1 className="text-2xl font-bold text-ink">Checkout</h1>
+        <Link to="/cart" className="text-sm font-semibold text-brand-700 hover:underline">← Back to cart</Link>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <form onSubmit={submit} noValidate className="card space-y-5 p-6">
-          <h2 className="text-lg font-semibold text-gray-700">Shipping details</h2>
+          <h2 className="text-lg font-semibold text-ink-soft">Shipping details</h2>
           {Object.keys(errors).length > 0 && (
             <p role="alert" className="rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-700">
               Please fix the highlighted fields.
@@ -98,15 +98,15 @@ export default function Checkout() {
               </div>
             );
           })}
-          <p className="text-xs text-gray-500">This is a demo store — no payment is taken and nothing is shipped.</p>
+          <p className="text-xs text-ink-mute">This is a demo store — no payment is taken and nothing is shipped.</p>
           <button type="submit" className="btn-primary w-full py-3 text-base sm:w-auto">Place order · {formatPrice(totals.total)}</button>
         </form>
 
         <OrderSummary totals={totals}>
-          <ul className="max-h-56 space-y-2 overflow-auto border-t border-gray-100 pt-3 text-sm text-gray-600">
+          <ul className="max-h-56 space-y-2 overflow-auto border-t border-slate-100 pt-3 text-sm text-ink-soft">
             {items.map((it) => (
               <li key={it.id} className="flex justify-between gap-3">
-                <span className="line-clamp-1">{it.title} <span className="text-gray-400">× {it.qty}</span></span>
+                <span className="line-clamp-1">{it.title} <span className="text-ink-mute">× {it.qty}</span></span>
                 <span>{formatPrice(it.price * it.qty)}</span>
               </li>
             ))}

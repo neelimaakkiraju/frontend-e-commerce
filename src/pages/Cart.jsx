@@ -19,8 +19,8 @@ export default function Cart() {
     return (
       <div className="card mx-auto max-w-lg animate-fade-in p-12 text-center">
         <div className="mb-3 text-5xl" aria-hidden="true">🛒</div>
-        <h1 className="text-xl font-bold text-gray-900">Your cart is empty</h1>
-        <p className="mt-2 text-gray-500">Looks like you haven't added anything yet.</p>
+        <h1 className="text-xl font-bold text-ink">Your cart is empty</h1>
+        <p className="mt-2 text-ink-mute">Looks like you haven't added anything yet.</p>
         <Link to="/" className="btn-primary mt-6">Start shopping</Link>
       </div>
     );
@@ -29,8 +29,8 @@ export default function Cart() {
   return (
     <div className="animate-fade-in-up space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-800">Shopping cart</h1>
-        <button type="button" onClick={() => dispatch(clearCart())} className="text-sm font-semibold text-gray-500 hover:text-red-600">Clear cart</button>
+        <h1 className="text-2xl font-bold text-ink">Shopping cart</h1>
+        <button type="button" onClick={() => dispatch(clearCart())} className="text-sm font-semibold text-ink-mute hover:text-red-600">Clear cart</button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -38,14 +38,14 @@ export default function Cart() {
           {items.map((it) => (
             <li key={it.id} className="card flex flex-col items-center gap-4 p-4 sm:flex-row">
               <Link to={`/product/${it.id}`} className="shrink-0 rounded-md">
-                <img src={it.image} alt="" width="80" height="80" loading="lazy" className="h-20 w-20 rounded-md bg-gray-50 object-contain" />
+                <img src={it.image} alt="" width="80" height="80" loading="lazy" className="h-20 w-20 rounded-md bg-slate-50 object-contain" />
               </Link>
               <div className="w-full flex-1">
-                <Link to={`/product/${it.id}`} className="line-clamp-2 font-medium text-gray-800 hover:text-pink-700">{it.title}</Link>
-                <p className="mt-1 text-sm text-gray-500">{formatPrice(it.price)} each</p>
+                <Link to={`/product/${it.id}`} className="line-clamp-2 font-medium text-ink hover:text-brand-700">{it.title}</Link>
+                <p className="mt-1 text-sm text-ink-mute">{formatPrice(it.price)} each</p>
               </div>
               <QuantityStepper value={it.qty} onChange={(qty) => dispatch(updateQty({ id: it.id, qty }))} label={`Quantity for ${it.title}`} />
-              <p className="w-24 text-right font-semibold text-gray-800">{formatPrice(it.price * it.qty)}</p>
+              <p className="w-24 text-right font-semibold text-ink">{formatPrice(it.price * it.qty)}</p>
               <button
                 type="button"
                 onClick={() => dispatch(removeItem(it.id))}

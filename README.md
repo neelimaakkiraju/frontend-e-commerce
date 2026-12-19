@@ -1,103 +1,59 @@
-# E-Commerce Frontend
+# SimpleStore — React e-commerce storefront
 
-Concise React + Tailwind CSS e-commerce frontend.
+A small but complete shopping flow: browse, search, sort, add to cart, check out and get an order confirmation.
+Product data comes from the public [Fake Store API](https://fakestoreapi.com); there is no payment processing and nothing is shipped.
 
-## Project Structure
+**Live demo:** https://ecommerce-simple-store.netlify.app
 
-# E-Commerce Frontend
-
-<p><b>Modern React + Tailwind CSS e-commerce frontend</b> — fast, responsive, and easy to extend.</p>
-
-<p>
-<img src="https://img.shields.io/badge/React-18.x-61dafb?logo=react" />
-<img src="https://img.shields.io/badge/TailwindCSS-3.x-38bdf8?logo=tailwindcss" />
-<img src="https://img.shields.io/badge/Redux-Toolkit-764abc?logo=redux" />
-<img src="https://img.shields.io/badge/License-MIT-green" />
-</p>
-
----
+![SimpleStore home page](docs/screenshot.png)
 
 ## Features
 
-| Feature            | Description                                               |
-| ------------------ | --------------------------------------------------------- |
-| 🛒 Product Listing | Browse all products on the Home page                      |
-| 🔍 Product Detail  | View details, images, and price for each product          |
-| 🛍️ Cart            | Add/remove products, view cart summary, update quantities |
-| 💳 Checkout        | Simple checkout page for order review                     |
-| 💾 Local Cache     | Fast product caching with custom React hook               |
-| ⏳ Loading States  | Loading indicator for async actions                       |
-| 📱 Responsive UI   | Mobile-first, built with Tailwind CSS                     |
-| ⚡ Fast & Modern   | Optimized for performance and developer experience        |
+- **Browse & discover** — category navigation, search, and sorting (price, rating). Filters live in the URL (`/?cat=jewelery&q=ring&sort=price-asc`), so views can be shared and survive a refresh. Press `/` to jump to search.
+- **Product page** — details, ratings, quantity stepper, *Add to cart* / *Buy now*, and related products.
+- **Cart** — quantity steppers (1–10), remove / clear, live totals, and a real free-shipping progress bar (free over ₹100, otherwise ₹5.99).
+- **Checkout** — labelled form with per-field validation, focus moved to the first error, then an order confirmation page.
+- **Resilient** — loading skeletons, error states with *Try again*, unknown-product and 404 pages; a corrupt `localStorage` cart is ignored instead of crashing the app.
+- **Fast** — product/category responses cached in `localStorage` with a TTL, lazy-loaded images.
+- **Accessible** — skip link, labelled controls, `aria-live` cart toasts, visible focus rings, `aria-current` navigation, reduced-motion support.
 
----
+## Tech stack
 
-## Demo Mode
+| Layer   | Technology                               |
+| ------- | ---------------------------------------- |
+| UI      | React 19 (Create React App)              |
+| Routing | React Router 7                           |
+| State   | Redux Toolkit (cart persisted to `localStorage`) |
+| Styling | Tailwind CSS 3                           |
+| HTTP    | axios                                    |
+| Tests   | Jest + React Testing Library             |
 
-No backend? No problem!
+## Getting started
 
-This app can be run in demo mode with mock product data:
+```bash
+npm install
+npm start        # http://localhost:3000
+npm test         # reducers, utils, and full UI flows
+npm run build    # production build in ./build
+```
 
-- Instantly loads sample products for testing and development
-- No API keys or backend required
-- No errors, just a smooth experience
+`public/_redirects` makes deep links such as `/product/3` work when hosted on Netlify.
 
----
+## Project structure
 
-## Tech Stack
+```
+src/
+  api/          Fake Store API client
+  components/   Header, ProductCard, QuantityStepper, OrderSummary, Toast, skeletons, ErrorState
+  hooks/        useDocumentTitle
+  pages/        Home, Product, Cart, Checkout, OrderConfirmed, NotFound
+  store/        productSlice (async thunks + status), cartSlice (pure reducers), store setup & persistence
+  utils/        cache (TTL localStorage), cart (totals, shipping), format (currency)
+```
 
-| Layer     | Technology                     |
-| --------- | ------------------------------ |
-| Framework | React 18, Create React App     |
-| Styling   | Tailwind CSS 3                 |
-| State     | Redux Toolkit                  |
-| API       | Custom fetch (productsApis.js) |
-| Testing   | Jest, React Testing Library    |
-| Tooling   | ESLint, Prettier               |
+## Design notes
 
----
-
-## Project Structure
-
-frontend-e-commerce/
-├── package.json # Project dependencies & scripts
-├── tailwind.config.js # Tailwind CSS configuration
-├── public/ # Static assets (HTML, manifest, robots)
-│ ├── index.html
-│ ├── manifest.json
-│ └── robots.txt
-├── src/ # Source code
-│ ├── App.js # Main app component
-│ ├── App.css # App styles
-│ ├── index.js # Entry point
-│ ├── api/
-│ │ └── productsApis.js # Product API calls
-│ ├── components/ # Reusable UI components
-│ │ ├── Header.jsx # App header
-│ │ ├── Loading.jsx # Loading spinner
-│ │ └── ProductCard.jsx # Product display card
-│ ├── hooks/
-│ │ └── useLocalCache.js # Local cache hook
-│ ├── pages/ # App pages
-│ │ ├── Cart.jsx # Cart page
-│ │ ├── Checkout.jsx # Checkout page
-│ │ ├── Home.jsx # Home/product list
-│ │ └── Product.jsx # Product detail
-│ └── store/ # Redux store & slices
-│ ├── cartSlice.js # Cart state
-│ ├── productSlice.js # Product state
-│ └── index.js # Store setup
-
----
-
-## Scripts
-
-| Command       | Description              |
-| ------------- | ------------------------ |
-| npm start     | Start development server |
-| npm test      | Run tests                |
-| npm run build | Build for production     |
-
----
-
-Bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+- Reducers are pure; the cart is persisted by a store subscription (`src/store/index.js`).
+- Prices from the API are plain numbers; display currency is configured in one place (`src/utils/format.js`).
+- The router is mounted in `index.js`, so `App` can be rendered in tests under a `MemoryRouter`.
+- `package.json` maps `react-router` modules for Jest, because CRA's Jest 27 does not read package `exports` maps.

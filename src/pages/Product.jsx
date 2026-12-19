@@ -1,78 +1,113 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { loadProduct, clearSelected } from '../store/productSlice';
-import { addToCart } from '../store/cartSlice';
-import Loading from '../components/Loading';
+import React, { useEffect, useMemo, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { loadProduct, loadProducts, clearSelected } from "../store/productSlice";
+import { addToCart } from "../store/cartSlice";
+import { ProductDetailSkeleton } from "../components/Loading";
+import ErrorState from "../components/ErrorState";
+import QuantityStepper from "../components/QuantityStepper";
+import ProductCard from "../components/ProductCard";
+import { useToast } from "../components/Toast";
+import useDocumentTitle from "../hooks/useDocumentTitle";
+import { formatPrice, capitalize } from "../utils/format";
+import { clampQty } from "../utils/cart";
 
 export default function Product() {
   const { id } = useParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { selectedProduct: p, loading } = useSelector(s => s.products);
+  const { notify } = useToast();
+  const { selected: p, selectedStatus, selectedError, list, listStatus } = useSelector((s) => s.products);
   const [qty, setQty] = useState(1);
 
+  useDocumentTitle(p?.title);
+
   useEffect(() => {
+    setQty(1);
     dispatch(loadProduct(id));
     return () => dispatch(clearSelected());
   }, [id, dispatch]);
 
-  if (loading || !p) return <Loading />;
-  return (
-    <div className="space-y-4 animate-fade-in-up">
-      <div className="text-sm text-gray-500 flex items-center gap-2">
-        <Link to="/" className="hover:text-pink-700 font-medium">Home</Link>
-        <span>›</span>
-        <span className="capitalize">{p.category}</span>
-      </div>
+  useEffect(() => {
+    if (listStatus === "idle") dispatch(loadProducts());
+  }, [listStatus, dispatch]);
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-5xl mx-auto bg-white/80 backdrop-blur rounded-2xl shadow-lg p-6 md:p-8 border border-gray-100">
+  const related = useMemo(
+    () => (p ? list.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4) : []),
+    [list, p]
+  );
+
+  if (selectedStatus === "failed") {
+    return (
+      <ErrorState
+        title="We couldn't find that product"
+        message={selectedError}
+        onRetry={() => dispatch(loadProduct(id))}
+        homeLink
+      />
+    );
+  }
+  if (!p) return <ProductDetailSkeleton />;
+
+  const add = () => {
+    dispatch(addToCart({ product: p, qty }));
+    notify(`Added ${qty} × “${p.title.slice(0, 28)}${p.title.length > 28 ? "…" : ""}” to your cart`, { label: "View cart", to: "/cart" });
+  };
+
+  return (
+    <div className="animate-fade-in-up space-y-8">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-gray-500">
+        <Link to="/" className="font-medium hover:text-pink-700">Home</Link>
+        <span aria-hidden="true">›</span>
+        <Link to={`/?cat=${encodeURIComponent(p.category)}`} className="hover:text-pink-700">{capitalize(p.category)}</Link>
+      </nav>
+
+      <div className="card mx-auto grid max-w-5xl grid-cols-1 gap-10 p-6 shadow-lg md:grid-cols-2 md:p-8">
         <div className="flex items-center justify-center">
-          <img src={p.image} alt={p.title} className="w-full max-h-[420px] object-contain rounded-xl bg-gray-50 p-6 shadow-inner" />
+          <img src={p.image} alt={p.title} width="420" height="420" className="max-h-[420px] w-full rounded-xl bg-gray-50 object-contain p-6 shadow-inner" />
         </div>
         <div className="flex flex-col justify-center space-y-4">
-          <div className="flex items-center gap-3 text-sm text-pink-700 font-semibold">
-            <span className="px-3 py-1 rounded-full bg-pink-100 capitalize">{p.category}</span>
+          <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
+            <span className="rounded-full bg-pink-100 px-3 py-1 text-pink-700">{capitalize(p.category)}</span>
             {p.rating?.rate && (
-              <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800">★ {p.rating.rate} rating</span>
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800">
+                ★ {p.rating.rate} <span className="font-normal">({p.rating.count} reviews)</span>
+              </span>
             )}
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900">{p.title}</h2>
-          <p className="text-gray-600 leading-relaxed">{p.description}</p>
-          <p className="text-2xl font-bold text-pink-700">₹{p.price}</p>
+          <h1 className="text-2xl font-bold text-gray-900 md:text-3xl">{p.title}</h1>
+          <p className="leading-relaxed text-gray-600">{p.description}</p>
+          <p className="text-3xl font-bold text-pink-700">{formatPrice(p.price)}</p>
 
           <div className="flex items-center gap-3">
-            <label className="font-medium text-gray-700">Qty</label>
-            <select
-              value={qty}
-              onChange={e => setQty(Number(e.target.value))}
-              className="px-3 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-pink-400 focus:border-pink-400 transition-all w-28"
-            >
-              {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}
-            </select>
+            <span className="font-medium text-gray-700">Qty</span>
+            <QuantityStepper value={qty} onChange={(n) => setQty(clampQty(n))} label="Quantity" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+            <button type="button" onClick={add} className="btn-secondary py-3">Add to cart</button>
             <button
+              type="button"
               onClick={() => {
                 dispatch(addToCart({ product: p, qty }));
+                navigate("/checkout");
               }}
-              className="px-6 py-3 rounded-lg border border-pink-200 text-pink-700 font-semibold hover:bg-pink-50 transition-colors"
-            >
-              Add to cart
-            </button>
-            <button
-              onClick={() => {
-                dispatch(addToCart({ product: p, qty }));
-                navigate('/checkout');
-              }}
-              className="px-6 py-3 rounded-lg bg-gradient-to-r from-pink-600 to-indigo-500 text-white font-semibold shadow hover:opacity-90 transition-opacity"
+              className="btn-primary py-3"
             >
               Buy now
             </button>
           </div>
         </div>
       </div>
+
+      {related.length > 0 && (
+        <section aria-labelledby="related">
+          <h2 id="related" className="mb-4 text-xl font-bold text-gray-900">You might also like</h2>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {related.map((r) => <ProductCard key={r.id} p={r} />)}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

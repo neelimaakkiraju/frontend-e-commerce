@@ -1,111 +1,84 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import {
-  fetchProducts,
-  fetchCategories,
-  fetchProductById,
-} from "../api/productsApis";
+import { fetchProducts, fetchCategories, fetchProductById } from "../api/productsApis";
+import { getCache, setCache } from "../utils/cache";
 
-// Simple cache helpers (from useLocalCache.js, but for non-hook usage)
-const CACHE_TTL = 1000 * 60 * 10; // 10 minutes
-function getCache(key) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed.expires && Date.now() > parsed.expires) {
-      localStorage.removeItem(key);
-      return null;
-    }
-    return parsed.value;
-  } catch {
-    return null;
-  }
-}
-function setCache(key, value, ttlMs = CACHE_TTL) {
-  const payload = {
-    value,
-    expires: Date.now() + ttlMs,
-  };
-  localStorage.setItem(key, JSON.stringify(payload));
-}
-
-export const loadProducts = createAsyncThunk(
-  "products/loadAll",
-  async (_, thunkAPI) => {
-    const cacheKey = "products_list";
-    const cached = getCache(cacheKey);
-    if (cached) {
-      return cached;
-    }
-    const data = await fetchProducts();
-    setCache(cacheKey, data);
-    return data;
-  }
-);
-
-export const loadCategories = createAsyncThunk(
-  "products/loadCategories",
-  async () => {
-    const data = await fetchCategories();
-    return data;
-   
-  }
-);
-
-export const loadProduct = createAsyncThunk("products/loadOne", async (id) => {
-  const cacheKey = `product_${id}`;
-  const cached = getCache(cacheKey);
-  if (cached) {
-    return cached;
-  }
-  const data = await fetchProductById(id);
-  setCache(cacheKey, data);
+export const loadProducts = createAsyncThunk("products/loadAll", async () => {
+  const cached = getCache("products_list");
+  if (cached) return cached;
+  const data = await fetchProducts();
+  setCache("products_list", data);
   return data;
 });
+
+export const loadCategories = createAsyncThunk("products/loadCategories", async () => {
+  const cached = getCache("categories");
+  if (cached) return cached;
+  const data = await fetchCategories();
+  setCache("categories", data, 60 * 60 * 1000);
+  return data;
+});
+
+export const loadProduct = createAsyncThunk("products/loadOne", async (id, { getState }) => {
+  // Prefer what we already have: instant navigation from the listing.
+  const known = getState().products.list.find((p) => String(p.id) === String(id));
+  if (known) return known;
+  const cached = getCache(`product_${id}`);
+  if (cached) return cached;
+  const data = await fetchProductById(id);
+  if (!data || !data.id) throw new Error("Product not found");
+  setCache(`product_${id}`, data);
+  return data;
+});
+
+const errorMessage = (action) => action.error?.message || "Something went wrong";
 
 const productsSlice = createSlice({
   name: "products",
   initialState: {
     list: [],
+    listStatus: "idle", // idle | loading | succeeded | failed
+    listError: null,
     categories: [],
-    selectedProduct: null,
-    loading: false,
-    error: null,
+    selected: null,
+    selectedStatus: "idle",
+    selectedError: null,
   },
   reducers: {
     clearSelected(state) {
-      state.selectedProduct = null;
+      state.selected = null;
+      state.selectedStatus = "idle";
+      state.selectedError = null;
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(loadProducts.pending, (s) => {
-        s.loading = true;
-        s.error = null;
+        s.listStatus = "loading";
+        s.listError = null;
       })
       .addCase(loadProducts.fulfilled, (s, a) => {
-        s.loading = false;
+        s.listStatus = "succeeded";
         s.list = a.payload;
       })
       .addCase(loadProducts.rejected, (s, a) => {
-        s.loading = false;
-        s.error = a.error.message;
+        s.listStatus = "failed";
+        s.listError = errorMessage(a);
       })
-
       .addCase(loadCategories.fulfilled, (s, a) => {
         s.categories = a.payload;
       })
-
       .addCase(loadProduct.pending, (s) => {
-        s.loading = true;
+        s.selectedStatus = "loading";
+        s.selectedError = null;
+        s.selected = null;
       })
       .addCase(loadProduct.fulfilled, (s, a) => {
-        s.loading = false;
-        s.selectedProduct = a.payload;
+        s.selectedStatus = "succeeded";
+        s.selected = a.payload;
       })
       .addCase(loadProduct.rejected, (s, a) => {
-        s.loading = false;
-        s.error = a.error.message;
+        s.selectedStatus = "failed";
+        s.selectedError = errorMessage(a);
       });
   },
 });
